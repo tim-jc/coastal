@@ -1,17 +1,22 @@
 get_position_extremities <- function(coastal_streams) {
   coastal_streams %>%
     dplyr::select(lat, lng) %>%
-    dplyr::mutate(extremity = dplyr::case_when(
-      lat == max(lat) ~ "N",
-      lat == min(lat) ~ "S",
-      lng == max(lng) ~ "E",
-      lng == min(lng) ~ "W"
-    )) %>%
+    dplyr::mutate(
+      extremity = dplyr::case_when(
+        lat == max(lat) ~ "N",
+        lat == min(lat) ~ "S",
+        lng == max(lng) ~ "E",
+        lng == min(lng) ~ "W"
+      )
+    ) %>%
     dplyr::filter(!is.na(extremity)) %>%
     tidygeocoder::reverse_geocode(long = lng, lat = lat, full_results = T)
 }
 
-build_image_marker_popup <- function(image_source, image_description = NA_character_) {
+build_image_marker_popup <- function(
+  image_source,
+  image_description = NA_character_
+) {
   caption <- if (
     length(image_description) == 1 &&
       !is.na(image_description) &&
@@ -89,7 +94,12 @@ get_image_metadata <- function() {
       GPSLongitude = as.numeric(GPSLongitude),
       image_date = str_sub(DateTimeOriginal, 1, 10) %>% ymd(),
       image_source = str_c(docs_folder_path, "images/", FileName),
-      image_description = coalesce(ImageDescription, Description, `Caption-Abstract`),
+      image_description = coalesce(
+        ImageDescription,
+        Description,
+        `Caption-Abstract`
+      ),
+      image_description = str_c(image_description, " (", image_date, ")"),
       marker_popup = purrr::map2_chr(
         image_source,
         image_description,
